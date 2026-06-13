@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Tạo chuyến đi";
+}
+
+<div class="container" style="max-width: 640px;">
+    <a href="/Trip/MyTrips" class="btn btn-link px-0 mb-2">← Quay lại</a>
+    <h3 class="mb-3">➕ Tạo chuyến đi mới</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+            <form method="post" action="/Trip/Create">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Tên chuyến đi</label>
+                    <input name="tripName" class="form-control" placeholder="VD: Tour Đà Nẵng 3N2Đ" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Điểm đến</label>
+                    <input name="destination" class="form-control" placeholder="VD: Đà Nẵng" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ngân sách dự kiến (đ)</label>
+                    <input name="budget" type="number" step="1000" min="0" value="0" class="form-control" />
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày bắt đầu</label>
+                        <input name="startDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Ngày kết thúc</label>
+                        <input name="endDate" type="date" class="form-control" value="@DateTime.Now.AddDays(2).ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">💾 Tạo chuyến đi</button>
+                <a href="/Trip/MyTrips" class="btn btn-outline-secondary">Hủy</a>
+            </form>
+        </div>
+    </div>
+    <p class="text-muted small mt-2">Bạn sẽ là trưởng nhóm của chuyến đi này. Sau khi tạo, thêm thành viên để hệ thống tự chia đều chi phí.</p>
+</div>

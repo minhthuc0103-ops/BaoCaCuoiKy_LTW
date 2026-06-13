@@ -1,0 +1,71 @@
+@model TourPackage
+@{
+    ViewData["Title"] = Model.Name;
+    string Money(decimal v) => v.ToString("N0") + "đ";
+}
+
+<div class="container">
+    <a href="/Tour/City?city=@Uri.EscapeDataString(Model.City)" class="btn btn-link px-0 mb-2">← Gói tour @Model.City</a>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://placehold.co/700x450?text=Tour" : Model.ImageUrl)"
+                 class="img-fluid rounded shadow-sm w-100" style="object-fit:cover;max-height:380px;" alt="@Model.Name">
+        </div>
+        <div class="col-md-6">
+            <span class="badge bg-info text-dark mb-2">@Model.City · @Model.DurationText</span>
+            <h2>@Model.Name</h2>
+            <div class="fs-3 fw-bold text-success mb-3">@Money(Model.PricePerPerson)<small class="text-muted fs-6 fw-normal">/người</small></div>
+
+            @if (!string.IsNullOrEmpty(Model.Hotel))
+            {
+                <p class="mb-1">🏨 <strong>Khách sạn:</strong> @Model.Hotel</p>
+            }
+            @if (!string.IsNullOrEmpty(Model.IncludedPlaces))
+            {
+                <p class="mb-1">📌 <strong>Địa điểm trong gói:</strong> @Model.IncludedPlaces</p>
+            }
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <p class="text-muted">@Model.Description</p>
+            }
+
+            <hr />
+            @if (ViewBag.ProfileComplete == false)
+            {
+                <div class="alert alert-warning py-2">
+                    ⚠️ Bạn cần <a href="/Profile/Index?returnUrl=/Tour/Details/@Model.PackageId">hoàn tất hồ sơ (CCCD, ảnh, SĐT)</a> trước khi đăng ký.
+                </div>
+            }
+            <form method="post" action="/Tour/Register" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="packageId" value="@Model.PackageId" />
+                <div class="col-6">
+                    <label class="form-label">Số người đi</label>
+                    <input name="numPeople" id="numPeople" type="number" min="1" value="1" class="form-control"
+                           data-price="@Model.PricePerPerson" oninput="calcTotal()" />
+                </div>
+                <div class="col-6">
+                    <div class="small text-muted">Tạm tính</div>
+                    <div class="fs-5 fw-bold text-success" id="totalBox">@Money(Model.PricePerPerson)</div>
+                </div>
+                <div class="col-12 mt-2">
+                    <button class="btn btn-success w-100">Đăng ký &amp; thanh toán →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function calcTotal() {
+            var el = document.getElementById('numPeople');
+            var price = parseFloat(el.dataset.price) || 0;
+            var n = parseInt(el.value) || 1;
+            if (n < 1) n = 1;
+            var total = price * n;
+            document.getElementById('totalBox').textContent = total.toLocaleString('vi-VN') + 'đ';
+        }
+    </script>
+}

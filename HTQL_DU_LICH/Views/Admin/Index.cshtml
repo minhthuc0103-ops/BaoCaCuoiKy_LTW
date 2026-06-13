@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    string Money(decimal v) => v.ToString("N0") + "đ";
+}
+
+<div class="container">
+    <h3 class="mb-4">🛠️ Trang quản trị</h3>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary shadow-sm"><div class="card-body">
+                <div class="small">Gói tour</div><div class="fs-3 fw-bold">@ViewBag.PackageCount</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info shadow-sm"><div class="card-body">
+                <div class="small">Tổng đơn đăng ký</div><div class="fs-3 fw-bold">@ViewBag.BookingCount</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning shadow-sm"><div class="card-body">
+                <div class="small">Đơn chờ duyệt</div><div class="fs-3 fw-bold">@ViewBag.PendingCount</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success shadow-sm"><div class="card-body">
+                <div class="small">Doanh thu (đã xác nhận)</div><div class="fs-5 fw-bold">@Money((decimal)ViewBag.Revenue)</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <a href="/Admin/Packages" class="text-decoration-none">
+                <div class="card shadow-sm border-0 p-4" style="background:#e3f2fd;">
+                    <div class="fs-1">🧭</div>
+                    <h5>Quản lý gói tour</h5>
+                    <p class="text-muted small mb-0">Thêm / sửa / xóa gói tour theo tỉnh thành</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/Admin/Bookings" class="text-decoration-none">
+                <div class="card shadow-sm border-0 p-4" style="background:#e8f5e9;">
+                    <div class="fs-1">📋</div>
+                    <h5>Duyệt đăng ký</h5>
+                    <p class="text-muted small mb-0">Xác nhận thanh toán các đơn của khách</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,34 @@
+@{
+    ViewData["Title"] = "Chọn chuyến đi - Chi phí";
+    var trips = ViewBag.MyTrips as List<Trip> ?? new List<Trip>();
+}
+
+<div class="container">
+    <h3 class="mb-4">💰 Quản lý chi phí chung</h3>
+    <p class="text-muted">Chọn một chuyến đi để xem và quản lý chi phí.</p>
+
+    @if (!trips.Any())
+    {
+        <div class="alert alert-warning">Bạn chưa tham gia chuyến đi nào.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var t in trips)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@t.TripName</h5>
+                            <p class="card-text text-muted mb-1">📍 @t.Destination</p>
+                            <p class="card-text small text-muted">
+                                @t.StartDate.ToString("dd/MM/yyyy") - @t.EndDate.ToString("dd/MM/yyyy")
+                            </p>
+                            <a href="/Expense/Index?tripId=@t.TripId" class="btn btn-primary btn-sm">Xem chi phí</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,72 @@
+@model List<Booking>
+@{
+    ViewData["Title"] = "Duyệt đăng ký tour";
+    string Money(decimal v) => v.ToString("N0") + "đ";
+    var names = ViewBag.UserNames as Dictionary<int, string> ?? new Dictionary<int, string>();
+    string NameOf(int id) => names.ContainsKey(id) ? names[id] : ("User #" + id);
+    string Badge(string s) => s switch {
+        BookingStatus.ChoThanhToan => "bg-warning text-dark",
+        BookingStatus.DaChuyenKhoan => "bg-info text-dark",
+        BookingStatus.DaXacNhan => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container">
+    <h3 class="mb-3">📋 Duyệt đăng ký tour</h3>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <p class="text-muted p-3 mb-0">Chưa có đơn đăng ký nào.</p>
+            }
+            else
+            {
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th><th>Khách hàng</th><th>Gói tour</th><th>Nơi đến</th>
+                            <th class="text-center">Số người</th><th class="text-end">Tổng tiền</th>
+                            <th>Trạng thái</th><th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            <tr>
+                                <td>#@b.BookingId</td>
+                                <td>@NameOf(b.UserId)</td>
+                                <td class="fw-semibold">@b.Package?.Name</td>
+                                <td>@b.Package?.City</td>
+                                <td class="text-center">@b.NumPeople</td>
+                                <td class="text-end fw-semibold">@Money(b.TotalAmount)</td>
+                                <td><span class="badge @Badge(b.Status)">@BookingStatus.Label(b.Status)</span></td>
+                                <td class="text-end">
+                                    @if (b.Status == BookingStatus.DaChuyenKhoan || b.Status == BookingStatus.ChoThanhToan)
+                                    {
+                                        <form method="post" action="/Admin/ConfirmBooking" class="d-inline"
+                                              onsubmit="return confirm('Xác nhận đã nhận thanh toán cho đơn #@b.BookingId?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@b.BookingId" />
+                                            <button class="btn btn-success btn-sm">✅ Xác nhận TT</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

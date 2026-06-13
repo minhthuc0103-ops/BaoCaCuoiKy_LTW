@@ -1,0 +1,46 @@
+@model List<CityCardVM>
+@{
+    ViewData["Title"] = "Địa điểm tham quan";
+    string keyword = ViewBag.Keyword as string ?? "";
+    string Money(decimal v) => v.ToString("N0") + "đ";
+}
+
+<div class="container">
+    <h3 class="mb-1">🗺️ Chọn nơi bạn muốn đến</h3>
+    <p class="text-muted">Chọn một tỉnh/thành để xem các gói tour theo nhu cầu &amp; ngân sách.</p>
+
+    <form method="get" action="/Tour/Index" class="row g-2 mb-4">
+        <div class="col-md-6">
+            <input name="keyword" value="@keyword" class="form-control" placeholder="🔍 Tìm tỉnh/thành (Đà Nẵng, Hà Nội...)" />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-primary">Tìm</button>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Chưa có gói tour nào. (Admin cần thêm gói tour trước.)</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var c in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <a href="/Tour/City?city=@Uri.EscapeDataString(c.City)" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm">
+                            <img src="@(string.IsNullOrEmpty(c.ImageUrl) ? "https://placehold.co/600x400?text=" + Uri.EscapeDataString(c.City) : c.ImageUrl)"
+                                 class="card-img-top" style="height:180px;object-fit:cover;" alt="@c.City">
+                            <div class="card-body">
+                                <h5 class="card-title mb-1">@c.City</h5>
+                                <p class="text-muted mb-2 small">@c.PackageCount gói tour</p>
+                                <span class="fw-semibold text-success">Từ @Money(c.MinPrice)/người</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

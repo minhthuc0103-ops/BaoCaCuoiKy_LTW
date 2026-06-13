@@ -1,0 +1,61 @@
+@model List<TourPackage>
+@{
+    ViewData["Title"] = "Quản lý gói tour";
+    string keyword = ViewBag.Keyword as string ?? "";
+    string Money(decimal v) => v.ToString("N0") + "đ";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h3 class="mb-0">🧭 Quản lý gói tour</h3>
+        <a href="/Admin/CreatePackage" class="btn btn-success">➕ Thêm gói tour</a>
+    </div>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    <form method="get" action="/Admin/Packages" class="row g-2 mb-3">
+        <div class="col-md-6">
+            <input name="keyword" value="@keyword" class="form-control" placeholder="🔍 Tìm theo tên gói hoặc tỉnh/thành..." />
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary">Tìm</button></div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (!Model.Any())
+            {
+                <p class="text-muted p-3 mb-0">Chưa có gói tour nào.</p>
+            }
+            else
+            {
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Tỉnh/Thành</th><th>Tên gói</th><th>Thời lượng</th><th class="text-end">Giá/người</th><th class="text-end">Thao tác</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>@p.City</td>
+                                <td class="fw-semibold">@p.Name</td>
+                                <td>@p.DurationText</td>
+                                <td class="text-end">@Money(p.PricePerPerson)</td>
+                                <td class="text-end">
+                                    <a href="/Admin/EditPackage/@p.PackageId" class="btn btn-outline-primary btn-sm">✏️ Sửa</a>
+                                    <form method="post" action="/Admin/DeletePackage/@p.PackageId" class="d-inline"
+                                          onsubmit="return confirm('Xóa gói tour này? Các đơn đã đăng ký gói này cũng sẽ bị xóa.');">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-outline-danger btn-sm">🗑 Xóa</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,188 @@
+@model ExpenseDashboardVM
+@{
+    ViewData["Title"] = "Chi phí - " + Model.Trip.TripName;
+    string Money(decimal v) => v.ToString("N0") + " đ";
+    string NameOf(int uid) => Model.UserNames.ContainsKey(uid) ? Model.UserNames[uid] : ("User #" + uid);
+    var trips = ViewBag.MyTrips as List<Trip> ?? new List<Trip>();
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-0">💰 Chi phí: @Model.Trip.TripName</h3>
+            <small class="text-muted">📍 @Model.Trip.Destination</small>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="get" action="/Expense/Index" class="d-flex gap-2">
+                <select name="tripId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    @foreach (var t in trips)
+                    {
+                        if (t.TripId == Model.Trip.TripId)
+                        {
+                            <option value="@t.TripId" selected>@t.TripName</option>
+                        }
+                        else
+                        {
+                            <option value="@t.TripId">@t.TripName</option>
+                        }
+                    }
+                </select>
+            </form>
+            <a href="/Expense/Create?tripId=@Model.Trip.TripId" class="btn btn-success btn-sm">➕ Thêm khoản chi</a>
+        </div>
+    </div>
+
+    @if (Model.IsSolo)
+    {
+        <div class="alert alert-info">
+            🧍 Đây là chuyến đi <strong>cá nhân</strong> (1 thành viên) — hiển thị <strong>phiếu chi riêng</strong>, không chia tiền.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">
+            👥 Chuyến đi <strong>nhóm/tua</strong> (@Model.MemberCount thành viên) — chi phí được <strong>chia đều</strong> cho mọi người.
+        </div>
+    }
+
+    <!-- Tổng quan -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary shadow-sm">
+                <div class="card-body">
+                    <div class="small">Tổng chi tiêu</div>
+                    <div class="fs-4 fw-bold">@Money(Model.TotalSpent)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info shadow-sm">
+                <div class="card-body">
+                    <div class="small">Số khoản chi</div>
+                    <div class="fs-4 fw-bold">@Model.Expenses.Count</div>
+                </div>
+            </div>
+        </div>
+        @if (!Model.IsSolo)
+        {
+            <div class="col-md-4">
+                <div class="card text-white bg-success shadow-sm">
+                    <div class="card-body">
+                        <div class="small">Trung bình / người</div>
+                        <div class="fs-4 fw-bold">@Money(Model.MemberCount > 0 ? Model.TotalSpent / Model.MemberCount : 0)</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <!-- Danh sách khoản chi -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">📋 Danh sách khoản chi</div>
+                <div class="card-body p-0">
+                    @if (!Model.Expenses.Any())
+                    {
+                        <p class="text-muted p-3 mb-0">Chưa có khoản chi nào.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nội dung</th>
+                                    <th>Người trả</th>
+                                    <th class="text-end">Số tiền</th>
+                                    <th>Ngày</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var e in Model.Expenses)
+                                {
+                                    <tr>
+                                        <td>@e.Description</td>
+                                        <td>@NameOf(e.PaidBy)</td>
+                                        <td class="text-end fw-semibold">@Money(e.Amount)</td>
+                                        <td>@e.ExpenseDate.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-end">
+                                            <form method="post" action="/Expense/Delete" onsubmit="return confirm('Xóa khoản chi này?');" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="expenseId" value="@e.ExpenseId" />
+                                                <button class="btn btn-outline-danger btn-sm">🗑</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Số dư & tất toán (chỉ cho đi tua) -->
+        <div class="col-lg-5">
+            @if (!Model.IsSolo)
+            {
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header fw-bold">⚖️ Số dư từng thành viên</div>
+                    <div class="card-body p-0">
+                        <table class="table mb-0">
+                            <thead class="table-light">
+                                <tr><th>Thành viên</th><th class="text-end">Đã trả</th><th class="text-end">Số dư</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var b in Model.Balances)
+                                {
+                                    <tr>
+                                        <td>@b.FullName</td>
+                                        <td class="text-end">@Money(b.Paid)</td>
+                                        <td class="text-end @(b.Balance >= 0 ? "text-success" : "text-danger") fw-semibold">
+                                            @(b.Balance >= 0 ? "+" : "")@Money(b.Balance)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header fw-bold">🤝 Gợi ý tất toán</div>
+                    <div class="card-body">
+                        @if (!Model.Settlements.Any())
+                        {
+                            <p class="text-success mb-0">✅ Mọi người đã cân bằng, không ai nợ ai!</p>
+                        }
+                        else
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var s in Model.Settlements)
+                                {
+                                    <li class="list-group-item px-0">
+                                        <span class="text-danger fw-semibold">@s.FromName</span>
+                                        ➜
+                                        <span class="text-success fw-semibold">@s.ToName</span>
+                                        : <strong>@Money(s.Amount)</strong>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm">
+                    <div class="card-header fw-bold">🧾 Phiếu chi cá nhân</div>
+                    <div class="card-body">
+                        <p>Tổng đã chi cho chuyến đi này:</p>
+                        <h3 class="text-primary">@Money(Model.TotalSpent)</h3>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

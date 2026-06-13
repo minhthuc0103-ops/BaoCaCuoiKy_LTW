@@ -1,0 +1,76 @@
+@model Booking
+@{
+    ViewData["Title"] = "Thanh toán";
+    string Money(decimal v) => v.ToString("N0") + "đ";
+    var p = Model.Package;
+    // Thông tin chuyển khoản mẫu (admin có thể đổi)
+    string bankId = "VCB";
+    string accNo = "0123456789";
+    string accName = "CONG TY TRIPPLACE";
+    string content = "TOUR" + Model.BookingId;
+    string qr = $"https://img.vietqr.io/image/{bankId}-{accNo}-compact2.png?amount={Model.TotalAmount:0}&addInfo={Uri.EscapeDataString(content)}&accountName={Uri.EscapeDataString(accName)}";
+}
+
+<div class="container" style="max-width: 860px;">
+    <h3 class="mb-1">💳 Cổng thanh toán</h3>
+    <p class="text-muted">Hình thức: <strong>Chuyển khoản ngân hàng</strong></p>
+
+    <div class="row g-4">
+        <!-- Chi tiết chuyến -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">🧾 Chi tiết chuyến đi</div>
+                <div class="card-body">
+                    <h5>@p?.Name</h5>
+                    <p class="text-muted mb-2">📍 @p?.City · @p?.DurationText</p>
+                    @if (!string.IsNullOrEmpty(p?.Hotel))
+                    {
+                        <p class="mb-1">🏨 @p?.Hotel</p>
+                    }
+                    @if (!string.IsNullOrEmpty(p?.IncludedPlaces))
+                    {
+                        <p class="mb-1">📌 Địa điểm: @p?.IncludedPlaces</p>
+                    }
+                    <hr />
+                    <p class="mb-1">👥 Số người: <strong>@Model.NumPeople</strong></p>
+                    <p class="mb-1">💵 Giá/người: @Money(p?.PricePerPerson ?? 0)</p>
+                    <div class="fs-4 fw-bold text-success mt-2">Tổng: @Money(Model.TotalAmount)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin chuyển khoản -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">🏦 Thông tin chuyển khoản</div>
+                <div class="card-body text-center">
+                    <img src="@qr" alt="QR chuyển khoản" style="max-width:200px;width:100%;" class="mb-2 border rounded" />
+                    <div class="text-start small">
+                        <p class="mb-1">Ngân hàng: <strong>Vietcombank (VCB)</strong></p>
+                        <p class="mb-1">Số TK: <strong>@accNo</strong></p>
+                        <p class="mb-1">Chủ TK: <strong>@accName</strong></p>
+                        <p class="mb-1">Số tiền: <strong class="text-success">@Money(Model.TotalAmount)</strong></p>
+                        <p class="mb-0">Nội dung CK: <strong>@content</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning mt-3 small mb-3">
+        Vui lòng chuyển đúng số tiền và <strong>nội dung "@content"</strong> để được xác nhận nhanh. Sau khi chuyển khoản, bấm nút bên dưới.
+    </div>
+
+    <div class="d-flex gap-2">
+        <form method="post" action="/Tour/ConfirmPaid">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookingId" value="@Model.BookingId" />
+            <button class="btn btn-success btn-lg">✅ Tôi đã chuyển khoản</button>
+        </form>
+        <form method="post" action="/Tour/Cancel">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookingId" value="@Model.BookingId" />
+            <button class="btn btn-outline-danger">Hủy đơn</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,53 @@
+﻿@model HTQL_DU_LICH.ViewModels.RegisterVM
+
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow p-4" style="width: 400px;">
+        <h2 class="text-center mb-4">Đăng ký tài khoản</h2>
+        
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            
+            <div class="mb-3">
+                <label class="form-label">Họ tên</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Mật khẩu</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Nhập lại mật khẩu</label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Vai trò</label>
+                <select asp-for="Role" class="form-select">
+                    <option value="User">Người dùng</option>
+                    <option value="Admin">Quản trị viên</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Đăng ký</button>
+            
+            <div class="text-center mt-3">
+                <span>Đã có tài khoản? </span><a href="/Account/Login">Đăng nhập</a>
+            </div>
+        </form>
+    </div>
+</div>

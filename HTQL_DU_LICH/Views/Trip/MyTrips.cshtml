@@ -1,0 +1,58 @@
+@model List<Trip>
+@{
+    ViewData["Title"] = "Chuyến đi của tôi";
+    string Money(decimal v) => v.ToString("N0") + " đ";
+    var placeCounts = ViewBag.PlaceCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var expenseTotals = ViewBag.ExpenseTotals as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
+    int PlaceOf(int id) => placeCounts.ContainsKey(id) ? placeCounts[id] : 0;
+    decimal SpentOf(int id) => expenseTotals.ContainsKey(id) ? expenseTotals[id] : 0;
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h3 class="mb-0">🧳 Chuyến đi của tôi</h3>
+        <a href="/Trip/Create" class="btn btn-success">➕ Tạo chuyến đi</a>
+    </div>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Bạn chưa có chuyến đi nào. Bấm <strong>"Tạo chuyến đi"</strong> để bắt đầu, sau đó thêm thành viên rồi quản lý địa điểm & chi phí.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var t in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@t.TripName</h5>
+                            <p class="card-text text-muted mb-1">📍 @t.Destination</p>
+                            <p class="card-text small text-muted mb-1">
+                                🗓️ @t.StartDate.ToString("dd/MM/yyyy") - @t.EndDate.ToString("dd/MM/yyyy")
+                            </p>
+                            <p class="card-text small mb-2">💵 Ngân sách: <strong>@Money(t.Budget)</strong></p>
+
+                            <!-- Tóm tắt những gì đã thêm vào chuyến -->
+                            <div class="d-flex gap-2 mb-3">
+                                <span class="badge bg-info text-dark">📌 @PlaceOf(t.TripId) địa điểm</span>
+                                <span class="badge bg-success">💰 @Money(SpentOf(t.TripId))</span>
+                            </div>
+
+                            <a href="/Trip/Details/@t.TripId" class="btn btn-primary btn-sm">Quản lý</a>
+                            <a href="/Place/MyTrip?tripId=@t.TripId" class="btn btn-outline-secondary btn-sm">📌 Địa điểm</a>
+                            <a href="/Expense/Index?tripId=@t.TripId" class="btn btn-outline-secondary btn-sm">💰 Chi phí</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

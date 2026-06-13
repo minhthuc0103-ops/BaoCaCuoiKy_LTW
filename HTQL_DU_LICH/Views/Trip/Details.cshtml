@@ -1,0 +1,104 @@
+@model Trip
+@{
+    ViewData["Title"] = Model.TripName;
+    var leader = ViewBag.Leader as User;
+    var members = ViewBag.Members as List<TripMember> ?? new List<TripMember>();
+    var available = ViewBag.Available as List<User> ?? new List<User>();
+    string Money(decimal v) => v.ToString("N0") + " đ";
+    int totalPeople = members.Count + 1; // + trưởng nhóm
+}
+
+<div class="container">
+    <a href="/Trip/MyTrips" class="btn btn-link px-0 mb-2">← Chuyến đi của tôi</a>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h3 class="mb-1">🧳 @Model.TripName</h3>
+            <p class="text-muted mb-0">📍 @Model.Destination · 🗓️ @Model.StartDate.ToString("dd/MM/yyyy") - @Model.EndDate.ToString("dd/MM/yyyy")</p>
+        </div>
+        <form method="post" action="/Trip/Delete/@Model.TripId" onsubmit="return confirm('Xóa chuyến đi này? Toàn bộ thành viên, địa điểm và chi phí của chuyến cũng bị xóa.');">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-outline-danger btn-sm">🗑 Xóa chuyến</button>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card bg-primary text-white shadow-sm"><div class="card-body">
+            <div class="small">Số người</div><div class="fs-4 fw-bold">@totalPeople</div>
+        </div></div></div>
+        <div class="col-md-3"><div class="card bg-info text-white shadow-sm"><div class="card-body">
+            <div class="small">Ngân sách</div><div class="fs-5 fw-bold">@Money(Model.Budget)</div>
+        </div></div></div>
+        <div class="col-md-3"><div class="card bg-success text-white shadow-sm"><div class="card-body">
+            <div class="small">Đã chi</div><div class="fs-5 fw-bold">@Money((decimal)ViewBag.ExpenseTotal)</div>
+        </div></div></div>
+        <div class="col-md-3"><div class="card bg-secondary text-white shadow-sm"><div class="card-body">
+            <div class="small">Địa điểm</div><div class="fs-4 fw-bold">@ViewBag.PlaceCount</div>
+        </div></div></div>
+    </div>
+
+    <div class="mb-4">
+        <a href="/Place/MyTrip?tripId=@Model.TripId" class="btn btn-outline-primary">📌 Quản lý địa điểm</a>
+        <a href="/Expense/Index?tripId=@Model.TripId" class="btn btn-outline-primary">💰 Quản lý chi phí</a>
+        <a href="/Planner/Index?tripId=@Model.TripId" class="btn btn-info text-white">🧭 AI lập lộ trình cho chuyến này</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">👥 Thành viên (@totalPeople)</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>👑 @leader?.FullName <span class="text-muted small">(@leader?.Email)</span></span>
+                        <span class="badge bg-warning text-dark">Trưởng nhóm</span>
+                    </li>
+                    @foreach (var m in members)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>🧑 @m.User?.FullName <span class="text-muted small">(@m.User?.Email)</span></span>
+                            <form method="post" action="/Trip/RemoveMember" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="tripMemberId" value="@m.TripMemberId" />
+                                <button class="btn btn-outline-danger btn-sm">Bỏ</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">➕ Thêm thành viên</div>
+                <div class="card-body">
+                    @if (!available.Any())
+                    {
+                        <p class="text-muted mb-0">Không còn người dùng nào để thêm. (Cần có tài khoản khác đăng ký trước.)</p>
+                    }
+                    else
+                    {
+                        <form method="post" action="/Trip/AddMember">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="tripId" value="@Model.TripId" />
+                            <div class="mb-2">
+                                <select name="userId" class="form-select" required>
+                                    @foreach (var u in available)
+                                    {
+                                        <option value="@u.UserId">@u.FullName (@u.Email)</option>
+                                    }
+                                </select>
+                            </div>
+                            <button class="btn btn-success w-100">Thêm vào nhóm</button>
+                        </form>
+                        <p class="text-muted small mt-2 mb-0">Thêm nhiều người → chi phí sẽ tự chia đều. Để 1 mình → tính phiếu cá nhân.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

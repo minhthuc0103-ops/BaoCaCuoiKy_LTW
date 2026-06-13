@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Tổng quan chi phí";
+    var rows = ViewBag.Rows as List<AdminExpenseRowVM> ?? new List<AdminExpenseRowVM>();
+    string Money(decimal v) => v.ToString("N0") + " đ";
+}
+
+<div class="container">
+    <h3 class="mb-3">💰 Tổng quan chi phí theo chuyến đi</h3>
+
+    <div class="card text-white bg-success shadow-sm mb-4" style="max-width: 320px;">
+        <div class="card-body">
+            <div class="small">Tổng chi phí toàn hệ thống</div>
+            <div class="fs-3 fw-bold">@Money((decimal)ViewBag.GrandTotal)</div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            @if (!rows.Any())
+            {
+                <p class="text-muted p-3 mb-0">Chưa có chuyến đi nào.</p>
+            }
+            else
+            {
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Chuyến đi</th><th>Điểm đến</th><th>Trưởng nhóm (Id)</th>
+                            <th class="text-center">Số khoản chi</th><th class="text-end">Tổng chi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@r.Trip.TripName</td>
+                                <td>@r.Trip.Destination</td>
+                                <td>#@r.Trip.LeaderId</td>
+                                <td class="text-center">@r.Count</td>
+                                <td class="text-end fw-semibold">@Money(r.Total)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

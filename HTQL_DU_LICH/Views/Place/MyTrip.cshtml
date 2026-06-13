@@ -1,0 +1,73 @@
+@model List<TripPlace>
+@{
+    ViewData["Title"] = "Địa điểm trong chuyến";
+    var trip = ViewBag.Trip as Trip;
+    var trips = ViewBag.MyTrips as List<Trip> ?? new List<Trip>();
+    string Money(decimal v) => v.ToString("N0") + " đ";
+    decimal totalTicket = Model.Where(tp => tp.Place != null).Sum(tp => tp.Place!.EstimatedPrice);
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h3 class="mb-0">📌 Địa điểm: @trip?.TripName</h3>
+        <div class="d-flex gap-2">
+            <form method="get" action="/Place/MyTrip">
+                <select name="tripId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    @foreach (var t in trips)
+                    {
+                        if (t.TripId == trip?.TripId)
+                        {
+                            <option value="@t.TripId" selected>@t.TripName</option>
+                        }
+                        else
+                        {
+                            <option value="@t.TripId">@t.TripName</option>
+                        }
+                    }
+                </select>
+            </form>
+            <a href="/Place/Index" class="btn btn-primary btn-sm">➕ Thêm địa điểm</a>
+        </div>
+    </div>
+
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger">⚠️ @TempData["Err"]</div>
+    }
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Chuyến đi này chưa có địa điểm nào. Bấm "Thêm địa điểm" để chọn từ kho.</div>
+    }
+    else
+    {
+        <p class="text-muted">Tổng vé ước tính: <strong class="text-success">@Money(totalTicket)</strong></p>
+        <div class="list-group shadow-sm">
+            @foreach (var tp in Model)
+            {
+                <div class="list-group-item d-flex align-items-center gap-3">
+                    <span class="badge bg-secondary rounded-pill">@tp.VisitOrder</span>
+                    <img src="@(string.IsNullOrEmpty(tp.Place?.ImageUrl) ? "https://placehold.co/80x80?text=?" : tp.Place!.ImageUrl)"
+                         style="width:64px;height:64px;object-fit:cover;border-radius:8px;" alt="">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">@tp.Place?.Name <span class="badge bg-info text-dark">@tp.Place?.Category</span></div>
+                        <div class="small text-muted">📍 @tp.Place?.City · 🎟️ @Money(tp.Place?.EstimatedPrice ?? 0)</div>
+                        @if (!string.IsNullOrEmpty(tp.Note))
+                        {
+                            <div class="small fst-italic">📝 @tp.Note</div>
+                        }
+                    </div>
+                    <form method="post" action="/Place/RemoveFromTrip" onsubmit="return confirm('Bỏ địa điểm này khỏi chuyến?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="tripPlaceId" value="@tp.TripPlaceId" />
+                        <button class="btn btn-outline-danger btn-sm">🗑 Bỏ</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</div>

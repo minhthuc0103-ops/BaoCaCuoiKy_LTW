@@ -1,0 +1,42 @@
+@model List<TourPackage>
+@{
+    var city = ViewBag.City as string ?? "";
+    ViewData["Title"] = "Gói tour " + city;
+    string Money(decimal v) => v.ToString("N0") + "đ";
+}
+
+<div class="container">
+    <a href="/Tour/Index" class="btn btn-link px-0 mb-2">← Tất cả tỉnh/thành</a>
+    <h3 class="mb-3">📍 Gói tour: @city</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Chưa có gói tour cho @city.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var p in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? "https://placehold.co/600x400?text=Tour" : p.ImageUrl)"
+                             class="card-img-top" style="height:170px;object-fit:cover;" alt="@p.Name">
+                        <div class="card-body d-flex flex-column">
+                            <span class="badge bg-info text-dark mb-2 align-self-start">@p.DurationText</span>
+                            <h5 class="card-title mb-1">@p.Name</h5>
+                            @if (!string.IsNullOrEmpty(p.IncludedPlaces))
+                            {
+                                <p class="small text-muted mb-2">📌 @p.IncludedPlaces</p>
+                            }
+                            <div class="mt-auto">
+                                <div class="fs-5 fw-bold text-success mb-2">@Money(p.PricePerPerson)<small class="text-muted fw-normal">/người</small></div>
+                                <a href="/Tour/Details/@p.PackageId" class="btn btn-primary btn-sm w-100">Xem &amp; đăng ký</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

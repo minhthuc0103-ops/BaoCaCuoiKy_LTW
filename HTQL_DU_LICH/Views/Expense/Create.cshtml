@@ -1,0 +1,58 @@
+@{
+    ViewData["Title"] = "Thêm khoản chi";
+    var trip = ViewBag.Trip as Trip;
+    var participants = ViewBag.Participants as List<User> ?? new List<User>();
+    bool isSolo = participants.Count <= 1;
+}
+
+<div class="container" style="max-width: 640px;">
+    <h3 class="mb-1">➕ Thêm khoản chi</h3>
+    <p class="text-muted">Chuyến đi: <strong>@trip?.TripName</strong></p>
+
+    @if (isSolo)
+    {
+        <div class="alert alert-info py-2">Chuyến cá nhân — khoản chi tính riêng cho bạn.</div>
+    }
+    else
+    {
+        <div class="alert alert-secondary py-2">Chuyến nhóm (@participants.Count người) — khoản chi sẽ tự chia đều.</div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="text-danger small"></div>
+            <form method="post" action="/Expense/Create">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="tripId" value="@trip?.TripId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nội dung chi</label>
+                    <input name="description" class="form-control" placeholder="VD: Tiền khách sạn, ăn trưa..." required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Số tiền (đ)</label>
+                    <input name="amount" type="number" step="1000" min="1" class="form-control" placeholder="VD: 500000" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Người trả</label>
+                    <select name="paidBy" class="form-select" required>
+                        @foreach (var u in participants)
+                        {
+                            <option value="@u.UserId">@u.FullName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ngày chi</label>
+                    <input name="expenseDate" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <button type="submit" class="btn btn-success">💾 Lưu khoản chi</button>
+                <a href="/Expense/Index?tripId=@trip?.TripId" class="btn btn-outline-secondary">Hủy</a>
+            </form>
+        </div>
+    </div>
+</div>

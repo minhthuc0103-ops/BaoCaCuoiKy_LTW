@@ -1,0 +1,50 @@
+@model Place
+@{
+    ViewData["Title"] = Model.Name;
+    var trips = ViewBag.MyTrips as List<Trip> ?? new List<Trip>();
+    string Money(decimal v) => v.ToString("N0") + " đ";
+}
+
+<div class="container">
+    <a href="/Place/Index" class="btn btn-link px-0 mb-2">← Quay lại danh sách</a>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://placehold.co/600x400?text=No+Image" : Model.ImageUrl)"
+                 class="img-fluid rounded shadow-sm w-100" style="object-fit: cover; max-height: 360px;" alt="@Model.Name">
+        </div>
+        <div class="col-md-6">
+            <span class="badge bg-info text-dark mb-2">@Model.Category</span>
+            <h2>@Model.Name</h2>
+            <p class="text-muted mb-1">📍 @Model.City @(string.IsNullOrEmpty(Model.Address) ? "" : "- " + Model.Address)</p>
+            <p class="fs-5 text-success fw-semibold">🎟️ @Money(Model.EstimatedPrice)</p>
+            <p>@Model.Description</p>
+
+            <hr />
+            <h5>➕ Thêm vào chuyến đi</h5>
+            @if (!trips.Any())
+            {
+                <div class="alert alert-warning py-2">Bạn chưa có chuyến đi nào để thêm.</div>
+            }
+            else
+            {
+                <form method="post" action="/Place/AddToTrip">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="placeId" value="@Model.PlaceId" />
+                    <div class="mb-2">
+                        <select name="tripId" class="form-select" required>
+                            @foreach (var t in trips)
+                            {
+                                <option value="@t.TripId">@t.TripName (@t.Destination)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <input name="note" class="form-control" placeholder="Ghi chú (tùy chọn): đi buổi sáng, mua vé trước..." />
+                    </div>
+                    <button class="btn btn-success">Thêm vào chuyến</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

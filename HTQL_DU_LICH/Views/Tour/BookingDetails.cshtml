@@ -1,0 +1,54 @@
+@model Booking
+@{
+    ViewData["Title"] = "Chi tiết đơn #" + Model.BookingId;
+    string Money(decimal v) => v.ToString("N0") + "đ";
+    var p = Model.Package;
+    string Badge(string s) => s switch {
+        BookingStatus.ChoThanhToan => "bg-warning text-dark",
+        BookingStatus.DaChuyenKhoan => "bg-info text-dark",
+        BookingStatus.DaXacNhan => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container" style="max-width: 640px;">
+    <a href="/Tour/History" class="btn btn-link px-0 mb-2">← Lịch sử chuyến đi</a>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Đơn #@Model.BookingId</span>
+            <span class="badge @Badge(Model.Status)">@BookingStatus.Label(Model.Status)</span>
+        </div>
+        <div class="card-body">
+            <h4>@p?.Name</h4>
+            <p class="text-muted mb-3">📍 @p?.City · @p?.DurationText</p>
+
+            @if (!string.IsNullOrEmpty(p?.Hotel))
+            {
+                <p class="mb-1">🏨 <strong>Khách sạn:</strong> @p?.Hotel</p>
+            }
+            @if (!string.IsNullOrEmpty(p?.IncludedPlaces))
+            {
+                <p class="mb-1">📌 <strong>Địa điểm:</strong> @p?.IncludedPlaces</p>
+            }
+            <hr />
+            <p class="mb-1">👥 Số người: <strong>@Model.NumPeople</strong></p>
+            <p class="mb-1">💵 Giá/người: @Money(p?.PricePerPerson ?? 0)</p>
+            <p class="mb-1">🗓️ Ngày đăng ký: @Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+            <div class="fs-4 fw-bold text-success mt-2">Tổng tiền: @Money(Model.TotalAmount)</div>
+
+            @if (Model.Status == BookingStatus.ChoThanhToan)
+            {
+                <a href="/Tour/Payment/@Model.BookingId" class="btn btn-success mt-3">Tiếp tục thanh toán</a>
+            }
+            else if (Model.Status == BookingStatus.DaChuyenKhoan)
+            {
+                <div class="alert alert-info mt-3 mb-0">Đã ghi nhận chuyển khoản, đang chờ quản trị viên xác nhận.</div>
+            }
+            else if (Model.Status == BookingStatus.DaXacNhan)
+            {
+                <div class="alert alert-success mt-3 mb-0">✅ Thanh toán đã được xác nhận. Chúc bạn có chuyến đi vui vẻ!</div>
+            }
+        </div>
+    </div>
+</div>

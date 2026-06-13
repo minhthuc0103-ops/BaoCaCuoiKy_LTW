@@ -1,0 +1,29 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor Http
+@{
+    ViewData["Title"] = "Trang chủ";
+    var name = Http.HttpContext.Session.GetString("UserName") ?? "bạn";
+}
+
+<div class="tp-hero">
+    <div class="eyebrow">TRIPPLACE • Bảng điều khiển</div>
+    <h1>Xin chào @name 👋<br />Hôm nay mình đi đâu?</h1>
+    <p>Chọn tỉnh/thành, đăng ký gói tour phù hợp ngân sách và theo dõi lịch sử chuyến đi của bạn.</p>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-6 col-lg-4">
+        <a href="/Tour/Index" class="tp-feature">
+            <div class="ic" style="background:#E6F1FB;">🗺️</div>
+            <h5>Địa điểm tham quan</h5>
+            <p>Chọn tỉnh/thành & đăng ký gói tour</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a href="/Tour/History" class="tp-feature">
+            <div class="ic" style="background:#E1F5EE;">🧳</div>
+            <h5>Lịch sử chuyến đi</h5>
+            <p>Xem các tour đã đăng ký & trạng thái</p>
+        </a>
+    </div>
+</div>

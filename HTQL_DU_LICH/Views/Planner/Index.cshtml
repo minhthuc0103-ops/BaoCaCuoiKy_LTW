@@ -1,0 +1,160 @@
+@model AiPlanRequest
+@{
+    ViewData["Title"] = "AI Lập lộ trình";
+    var result = ViewBag.Result as AiPlanResult;
+    var trip = ViewBag.Trip as Trip;
+    string Money(decimal v) => v.ToString("N0") + " đ";
+}
+
+<div class="container">
+    <h3 class="mb-1">🧭 AI Lập lộ trình lý tưởng</h3>
+    <p class="text-muted">Nhập điểm đến và ngân sách, AI sẽ vạch tuyến đường theo ngày, ước tính thời gian & chi phí, và gợi ý khách sạn hợp túi tiền.</p>
+
+    @if (trip != null)
+    {
+        <div class="alert alert-info py-2">Đang lập cho chuyến: <strong>@trip.TripName</strong> (@trip.Destination)</div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+            <form method="post" action="/Planner/Generate" id="planForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TripId" value="@Model.TripId" />
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Điểm đến (tỉnh/thành/vùng)</label>
+                        <input name="Destination" value="@Model.Destination" class="form-control" placeholder="VD: Đà Nẵng, Tây Bắc, Phú Quốc..." required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Số ngày</label>
+                        <input name="Days" type="number" min="1" max="14" value="@(Model.Days == 0 ? 3 : Model.Days)" class="form-control" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Số người</label>
+                        <input name="People" type="number" min="1" value="@(Model.People == 0 ? 1 : Model.People)" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ngân sách (đ)</label>
+                        <input name="Budget" type="number" step="100000" min="0" value="@Model.Budget" class="form-control" placeholder="VD: 5000000" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Sở thích / yêu cầu thêm (tùy chọn)</label>
+                        <input name="Interests" value="@Model.Interests" class="form-control" placeholder="VD: thích biển, ăn hải sản, đi nhẹ nhàng không leo núi..." />
+                    </div>
+                </div>
+                <button type="submit" id="btnPlan" class="btn btn-primary mt-3">🤖 Tạo lộ trình bằng AI</button>
+                <span id="loading" class="text-muted ms-2" style="display:none;">⏳ Đang hỏi AI, chờ chút...</span>
+            </form>
+        </div>
+    </div>
+
+    @if (result != null)
+    {
+        if (!result.Success)
+        {
+            <div class="alert alert-danger">
+                <strong>Không tạo được lộ trình.</strong><br />@result.Error
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(result.RawText) && result.Days.Count == 0)
+        {
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">Kết quả từ AI</div>
+                <div class="card-body"><pre style="white-space:pre-wrap;">@result.RawText</pre></div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h4 class="mb-0">🗺️ Lộ trình đề xuất</h4>
+                @{
+                    bool over = Model.Budget > 0 && result.TotalEstimatedCost > Model.Budget;
+                }
+                <span class="badge @(over ? "bg-danger" : "bg-success") fs-6">
+                    Tổng ước tính: @Money(result.TotalEstimatedCost)
+                    @if (Model.Budget > 0)
+                    {
+                        <text>/ Ngân sách @Money(Model.Budget)</text>
+                    }
+                </span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(result.Summary))
+            {
+                <p class="lead">@result.Summary</p>
+            }
+
+            @foreach (var day in result.Days.OrderBy(d => d.Day))
+            {
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header fw-bold bg-primary text-white">
+                        Ngày @day.Day @(string.IsNullOrEmpty(day.Title) ? "" : "— " + day.Title)
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr><th style="width:80px;">Giờ</th><th>Địa điểm</th><th>Hoạt động</th><th class="text-end">Thời lượng</th><th class="text-end">Chi phí</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in day.Stops)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@s.Time</td>
+                                        <td>@s.Place</td>
+                                        <td class="text-muted">@s.Activity</td>
+                                        <td class="text-end">@(s.DurationHours > 0 ? s.DurationHours + "h" : "")</td>
+                                        <td class="text-end">@Money(s.EstimatedCost)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (result.Hotels.Any())
+            {
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header fw-bold">🏨 Khách sạn gợi ý (hợp ngân sách)</div>
+                    <div class="card-body p-0">
+                        <table class="table mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr><th>Tên</th><th>Khu vực</th><th class="text-end">Giá/đêm</th><th>Ghi chú</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var h in result.Hotels)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@h.Name</td>
+                                        <td>@h.Area</td>
+                                        <td class="text-end text-success fw-semibold">@Money(h.PricePerNight)</td>
+                                        <td class="text-muted small">@h.Note</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(result.BudgetNote))
+            {
+                <div class="alert @(over ? "alert-warning" : "alert-success")">
+                    💡 @result.BudgetNote
+                </div>
+            }
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('planForm')?.addEventListener('submit', function () {
+            var b = document.getElementById('btnPlan');
+            if (b) { b.disabled = true; b.innerText = '⏳ Đang tạo...'; }
+            var l = document.getElementById('loading');
+            if (l) { l.style.display = 'inline'; }
+        });
+    </script>
+}

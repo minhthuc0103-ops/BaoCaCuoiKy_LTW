@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Chọn chuyến - Địa điểm";
+    var trips = ViewBag.MyTrips as List<Trip> ?? new List<Trip>();
+}
+
+<div class="container">
+    <h3 class="mb-4">📌 Địa điểm theo chuyến đi</h3>
+    <p class="text-muted">Chọn chuyến đi để xem các địa điểm đã thêm.</p>
+
+    @if (!trips.Any())
+    {
+        <div class="alert alert-warning">Bạn chưa tham gia chuyến đi nào.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var t in trips)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@t.TripName</h5>
+                            <p class="card-text text-muted mb-1">📍 @t.Destination</p>
+                            <a href="/Place/MyTrip?tripId=@t.TripId" class="btn btn-primary btn-sm">Xem địa điểm</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

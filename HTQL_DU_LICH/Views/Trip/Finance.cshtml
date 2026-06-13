@@ -1,0 +1,17 @@
+﻿<div class="container">
+    <div class="card p-4 shadow-sm">
+        <h3>💰 Quyết toán chuyến đi</h3>
+        <input type="number" id="amt" class="form-control my-3" placeholder="Nhập số tiền cần trả...">
+        <div class="text-center">
+            <img id="qrCode" src="https://img.vietqr.io/image/VCB-0123456789-compact.png" width="250">
+            <p class="text-muted mt-2">QR sẽ tự cập nhật theo số tiền</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('amt').addEventListener('input', function() {
+        let val = this.value;
+        document.getElementById('qrCode').src = `https://img.vietqr.io/image/VCB-0123456789-compact.png?amount=${val}`;
+    });
+</script>
