@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HTQL_DU_LICH")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fe04e22828e9e3d2c550e2773da8734c27997f89")]
 [assembly: System.Reflection.AssemblyProductAttribute("HTQL_DU_LICH")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HTQL_DU_LICH")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

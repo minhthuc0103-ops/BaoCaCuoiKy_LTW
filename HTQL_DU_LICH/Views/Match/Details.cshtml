@@ -1,0 +1,136 @@
+﻿@model TourPost
+@{
+    ViewData["Title"] = "Bài ghép tour";
+    string Money(decimal v) => v.ToString("N0") + "đ";
+    var memberNames = ViewBag.MemberNames as Dictionary<int, string> ?? new Dictionary<int, string>();
+    string MemName(int id) => memberNames.ContainsKey(id) ? memberNames[id] : ("User #" + id);
+    int count = ViewBag.CurrentCount ?? 0;
+    bool isCreator = ViewBag.IsCreator ?? false;
+    bool joined = ViewBag.Joined ?? false;
+    bool isFull = count >= Model.NumPeopleNeeded;
+}
+
+<div class="container" style="max-width: 720px;">
+    <a href="/Match/Index" class="btn btn-link px-0 mb-2">← Ghép tour</a>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+    @if (TempData["Err"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Err"]</div>
+    }
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <h3 class="mb-1">📍 @Model.Destination</h3>
+                <span class="badge @(Model.Status == "Open" ? "bg-primary" : "bg-secondary")">
+                    @(Model.Status == "Open" ? "Đang mở" : "Đã đóng")
+                </span>
+            </div>
+            <p class="text-muted mb-2">Trưởng đoàn: <strong>@ViewBag.CreatorName</strong></p>
+
+            <div class="row g-2">
+                <div class="col-6 col-md-3">🗓️ <strong>@Model.StartDate.ToString("dd/MM/yyyy")</strong></div>
+                <div class="col-6 col-md-3">⏱️ <strong>@Model.NumDays</strong> ngày</div>
+                <div class="col-12 col-md-6">💰 <strong>@Money(Model.BudgetMin) - @Money(Model.BudgetMax)</strong></div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Interests))
+            {
+                <p class="mt-2 mb-1">🏷️ Sở thích: @Model.Interests</p>
+            }
+            @if (!string.IsNullOrEmpty(Model.Note))
+            {
+                <p class="text-muted mb-0">📝 @Model.Note</p>
+            }
+        </div>
+    </div>
+
+    <!-- Tiến độ -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-1">
+                <strong>👥 Thành viên (@count/@Model.NumPeopleNeeded)</strong>
+                @if (isFull)
+                {
+                    <span class="badge bg-success">Đã đủ người</span>
+                }
+                else
+                {
+
+                    <span class="badge bg-warning text-dark">Còn thiếu @(Model.NumPeopleNeeded - count)</span>
+                }
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+                <div class="progress-bar" role="progressbar"
+                     style="width: @(Math.Min(100, count * 100 / Math.Max(1, Model.NumPeopleNeeded)))%"></div>
+            </div>
+
+            <ul class="list-group">
+                @if (Model.Members != null)
+                {
+                    @foreach (var m in Model.Members.OrderBy(x => x.JoinedDate))
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                @MemName(m.UserId)
+                                @if (m.UserId == Model.CreatorUserId)
+                                {
+                                    <span class="badge bg-info text-dark ms-1">Trưởng đoàn</span>
+                                }
+                            </span>
+                            @if (isCreator && m.UserId != Model.CreatorUserId)
+                            {
+                                <form method="post" action="/Match/Kick" class="d-inline"
+                                      onsubmit="return confirm('Kick thành viên này?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="postId" value="@Model.PostId" />
+                                    <input type="hidden" name="userId" value="@m.UserId" />
+                                    <button class="btn btn-outline-danger btn-sm">Kick</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- Hành động -->
+    <div class="d-flex gap-2 flex-wrap">
+        @if (isCreator)
+        {
+            <form method="post" action="/Match/ToggleClose">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="postId" value="@Model.PostId" />
+                <button class="btn @(Model.Status == "Open" ? "btn-outline-secondary" : "btn-outline-primary")">
+                    @(Model.Status == "Open" ? "🔒 Đóng bài" : "🔓 Mở lại bài")
+                </button>
+            </form>
+        }
+        else if (joined)
+        {
+            <form method="post" action="/Match/Leave"
+                  onsubmit="return confirm('Rời khỏi nhóm này?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="postId" value="@Model.PostId" />
+                <button class="btn btn-outline-danger">Rời nhóm</button>
+            </form>
+        }
+        else if (Model.Status == "Open" && !isFull)
+        {
+            <form method="post" action="/Match/Join">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="postId" value="@Model.PostId" />
+                <button class="btn btn-success btn-lg">🤝 Tham gia nhóm</button>
+            </form>
+        }
+        else
+        {
+            <button class="btn btn-secondary" disabled>@(isFull ? "Đã đủ người" : "Bài đã đóng")</button>
+        }
+    </div>
+</div>

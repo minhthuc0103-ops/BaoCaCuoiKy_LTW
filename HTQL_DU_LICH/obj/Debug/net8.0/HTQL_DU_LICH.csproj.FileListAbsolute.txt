@@ -120,6 +120,7 @@ D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\H
 D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\HTQL_DU_LICH.MvcApplicationPartsAssemblyInfo.cache
 D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\HTQL_DU_LICH.RazorAssemblyInfo.cache
 D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\HTQL_DU_LICH.RazorAssemblyInfo.cs
+D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\HTQL_DU_LICH.sourcelink.json
 D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\rjimswa.dswa.cache.json
 D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
 D:\thuc\Lập Trình Web\cuối kì\HTQL_DU_LICH\HTQL_DU_LICH\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json

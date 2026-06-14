@@ -28,6 +28,10 @@ namespace HTQL_DU_LICH.Data
         public DbSet<TourPackage> TourPackages { get; set; }
         public DbSet<Booking> Bookings { get; set; }
 
+        // --- Ghép tour (matching) ---
+        public DbSet<TourPost> TourPosts { get; set; }
+        public DbSet<TourPostMember> TourPostMembers { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -40,6 +44,13 @@ namespace HTQL_DU_LICH.Data
                 .HasOne(b => b.Package)
                 .WithMany(p => p.Bookings)
                 .HasForeignKey(b => b.PackageId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Thành viên ghép tour gắn với 1 bài đăng
+            modelBuilder.Entity<TourPostMember>()
+                .HasOne(m => m.Post)
+                .WithMany(p => p.Members)
+                .HasForeignKey(m => m.PostId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // TripPlace nối Trip và Place. Xóa Trip hoặc Place thì xóa luôn liên kết.

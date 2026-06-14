@@ -272,6 +272,78 @@ namespace HTQL_DU_LICH.Migrations
                     b.ToTable("TourPackages");
                 });
 
+            modelBuilder.Entity("HTQL_DU_LICH.Models.TourPost", b =>
+                {
+                    b.Property<int>("PostId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PostId"));
+
+                    b.Property<decimal>("BudgetMax")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("BudgetMin")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatorUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Interests")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NumDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NumPeopleNeeded")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("PostId");
+
+                    b.ToTable("TourPosts");
+                });
+
+            modelBuilder.Entity("HTQL_DU_LICH.Models.TourPostMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("JoinedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("TourPostMembers");
+                });
+
             modelBuilder.Entity("HTQL_DU_LICH.Models.Trip", b =>
                 {
                     b.Property<int>("TripId")
@@ -509,6 +581,17 @@ namespace HTQL_DU_LICH.Migrations
                     b.Navigation("Trip");
                 });
 
+            modelBuilder.Entity("HTQL_DU_LICH.Models.TourPostMember", b =>
+                {
+                    b.HasOne("HTQL_DU_LICH.Models.TourPost", "Post")
+                        .WithMany("Members")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+                });
+
             modelBuilder.Entity("HTQL_DU_LICH.Models.TripActivity", b =>
                 {
                     b.HasOne("HTQL_DU_LICH.Models.Itinerary", "Itinerary")
@@ -571,6 +654,11 @@ namespace HTQL_DU_LICH.Migrations
             modelBuilder.Entity("HTQL_DU_LICH.Models.TourPackage", b =>
                 {
                     b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("HTQL_DU_LICH.Models.TourPost", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("HTQL_DU_LICH.Models.Trip", b =>
